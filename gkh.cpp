@@ -6,7 +6,9 @@
 #include <limits>
 #include <stdexcept>
 #include <vector>
-
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#endif
 namespace
 {
 
@@ -21,16 +23,60 @@ namespace
     // 对矩阵 M 的两行 r0, r1 左乘 Givens 旋转 [c s; -s c]。
     // 即 M <- L * M，其中 L 只作用在第 r0/r1 两行上。
     // 这类逐元素线性组合很适合向量化，SIMD/多线程中你也可以顺手的事把他们做了。
-    static void apply_left_rows(Matrix &M, int r0, int r1, double c, double s)
+   static void apply_left_rows(Matrix &M, int r0, int r1, double c, double s)
+{
+#if defined(__aarch64__)
+    double *row0 = M.row_data(r0);
+    double *row1 = M.row_data(r1);
+
+    const int cols = M.cols();
+    int j = 0;
+
+    // AArch64 NEON 寄存器宽度为 128 位，
+    // 每次同时处理两个 double。
+    const float64x2_t vc = vdupq_n_f64(c);
+    const float64x2_t vs = vdupq_n_f64(s);
+
+    for (; j + 1 < cols; j += 2)
     {
-        for (int j = 0; j < M.cols(); ++j)
-        {
-            double a = M.at(r0, j);
-            double b = M.at(r1, j);
-            M.at(r0, j) = c * a + s * b;
-            M.at(r1, j) = -s * a + c * b;
-        }
+        const float64x2_t va = vld1q_f64(row0 + j);
+        const float64x2_t vb = vld1q_f64(row1 + j);
+
+        // 新的第 r0 行：c*a + s*b
+        const float64x2_t new0 =
+            vaddq_f64(vmulq_f64(vc, va),
+                      vmulq_f64(vs, vb));
+
+        // 新的第 r1 行：-s*a + c*b
+        const float64x2_t new1 =
+            vsubq_f64(vmulq_f64(vc, vb),
+                      vmulq_f64(vs, va));
+
+        vst1q_f64(row0 + j, new0);
+        vst1q_f64(row1 + j, new1);
     }
+
+    // 列数为奇数时，处理最后一个元素。
+    for (; j < cols; ++j)
+    {
+        const double a = row0[j];
+        const double b = row1[j];
+
+        row0[j] = c * a + s * b;
+        row1[j] = -s * a + c * b;
+    }
+#else
+    // 非 ARM 平台保留普通串行实现。
+    for (int j = 0; j < M.cols(); ++j)
+    {
+        const double a = M.at(r0, j);
+        const double b = M.at(r1, j);
+
+        M.at(r0, j) = c * a + s * b;
+        M.at(r1, j) = -s * a + c * b;
+    }
+#endif
+}
 
     // 对矩阵 M 的两列 c0, c1 右乘 Givens 旋转 [c s; -s c]。
     // 即 M <- M * R，其中 R 只作用在第 c0/c1 两列上。

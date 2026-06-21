@@ -19,6 +19,16 @@ public:
 
     int rows() const { return rows_; }
     int cols() const { return cols_; }
+    // 返回第 r 行首元素的连续内存地址，供 ARM NEON SIMD 使用
+double *row_data(int r)
+{
+    return data_.data() + r * cols_;
+}
+
+const double *row_data(int r) const
+{
+    return data_.data() + r * cols_;
+}
 
     // 矩阵加法
     Matrix operator+(const Matrix &other) const

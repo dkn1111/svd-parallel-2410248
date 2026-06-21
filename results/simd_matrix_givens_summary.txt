@@ -1,0 +1,25 @@
+=== 固定值 5x5 ===
+  time bidiagonalization(ms): 0.00938
+  time gkh iteration(ms)    : 0.0155
+  结果: PASS
+=== 随机 8x8 ===
+  time bidiagonalization(ms): 0.01149
+  time gkh iteration(ms)    : 0.018071
+  结果: PASS
+=== 近秩亏损 10x8 ===
+  time bidiagonalization(ms): 0.01082
+  time gkh iteration(ms)    : 0.01744
+  结果: PASS
+=== 随机 10x8 ===
+  time bidiagonalization(ms): 0.00787
+  time gkh iteration(ms)    : 0.02133
+  结果: PASS
+=== 随机 1000x1000 ===
+  time bidiagonalization(ms): 6785.37
+  time gkh iteration(ms)    : 31637.4
+  结果: PASS
+==============================
+随机种子基值: 20260408
+总上二对角化耗时(ms): 6785.41
+总GKH迭代耗时(ms): 31637.4
+通过: 5 / 5

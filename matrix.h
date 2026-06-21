@@ -5,6 +5,9 @@
 #include <iomanip>
 #include <random>
 
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#endif
 class Matrix
 {
 public:
@@ -42,17 +45,61 @@ const double *row_data(int r) const
     }
 
     // 矩阵乘法
-    Matrix operator*(const Matrix &other) const
+   Matrix operator*(const Matrix &other) const
+{
+    if (cols_ != other.rows_)
     {
-        if (cols_ != other.rows_)
-            throw std::invalid_argument("Matrix multiplication: dimension mismatch");
-        Matrix result(rows_, other.cols_, 0.0);
-        for (int i = 0; i < rows_; ++i)
-            for (int k = 0; k < cols_; ++k)
-                for (int j = 0; j < other.cols_; ++j)
-                    result.at(i, j) += at(i, k) * other.at(k, j);
-        return result;
+        throw std::invalid_argument(
+            "Matrix multiplication: dimension mismatch");
     }
+
+    Matrix result(rows_, other.cols_, 0.0);
+    const int out_cols = other.cols_;
+
+    // 采用 i-k-j 循环次序：
+    // other 的第 k 行和 result 的第 i 行都是连续内存，
+    // 适合使用 ARM NEON 沿 j 方向进行向量化。
+    for (int i = 0; i < rows_; ++i)
+    {
+        double *result_row = result.row_data(i);
+
+        for (int k = 0; k < cols_; ++k)
+        {
+            const double a = at(i, k);
+            const double *other_row = other.row_data(k);
+
+            int j = 0;
+
+#if defined(__aarch64__)
+            // 一个128位NEON寄存器同时保存两个double。
+            const float64x2_t va = vdupq_n_f64(a);
+
+            for (; j + 1 < out_cols; j += 2)
+            {
+                float64x2_t vr =
+                    vld1q_f64(result_row + j);
+
+                const float64x2_t vb =
+                    vld1q_f64(other_row + j);
+
+                // result += a * other
+                vr = vfmaq_f64(vr, va, vb);
+
+                vst1q_f64(result_row + j, vr);
+            }
+#endif
+
+            // 处理奇数列的最后一个元素；
+            // 非ARM平台也会通过此循环完成全部运算。
+            for (; j < out_cols; ++j)
+            {
+                result_row[j] += a * other_row[j];
+            }
+        }
+    }
+
+    return result;
+}
 
     // 生成随机矩阵，元素均匀分布在 [lo, hi)
     // 通过传入 seed 可以得到可复现的随机矩阵；seed<0 时使用随机设备生成种子。

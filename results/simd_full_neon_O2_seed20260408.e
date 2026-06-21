@@ -1,0 +1,6 @@
+[1] 00:56:40 [SUCCESS] node1_ubss2
+
+Authorized users only. All activities may be monitored and reported.
+
+Authorized users only. All activities may be monitored and reported.
+[1] 00:56:41 [SUCCESS] node1_ubss2

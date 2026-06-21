@@ -1,0 +1,7 @@
+main
+test.o
+test.e
+test_extracted.sh
+files/
+*.log
+*.tmp

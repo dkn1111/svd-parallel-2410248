@@ -1,0 +1,57 @@
+]633;E;echo "===== TEST DATE =====";1692a78b-7be8-4c20-ad34-2a5570e8f757]633;C===== TEST DATE =====
+Sun Jun 21 10:22:59 PM CST 2026
+===== HOSTNAME =====
+master_ubss1
+===== ARCHITECTURE =====
+aarch64
+===== OS =====
+Linux master_ubss1 5.10.0-235.0.0.134.oe2203sp4.aarch64 #1 SMP Wed Nov 6 13:38:26 CST 2024 aarch64 aarch64 aarch64 GNU/Linux
+===== CPU =====
+Architecture:                       aarch64
+CPU op-mode(s):                     64-bit
+Byte Order:                         Little Endian
+CPU(s):                             8
+On-line CPU(s) list:                0-7
+Vendor ID:                          HiSilicon
+Model name:                         Kunpeng-920
+Model:                              0
+Thread(s) per core:                 1
+Core(s) per cluster:                8
+Socket(s):                          -
+Cluster(s):                         1
+Stepping:                           0x1
+BogoMIPS:                           200.00
+Flags:                              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma dcpop asimddp asimdfhm
+NUMA node(s):                       1
+NUMA node0 CPU(s):                  0-7
+Vulnerability Gather data sampling: Not affected
+Vulnerability Itlb multihit:        Not affected
+Vulnerability L1tf:                 Not affected
+Vulnerability Mds:                  Not affected
+Vulnerability Meltdown:             Not affected
+Vulnerability Mmio stale data:      Not affected
+Vulnerability Retbleed:             Not affected
+Vulnerability Spec rstack overflow: Not affected
+Vulnerability Spec store bypass:    Not affected
+Vulnerability Spectre v1:           Mitigation; __user pointer sanitization
+Vulnerability Spectre v2:           Not affected
+Vulnerability Srbds:                Not affected
+Vulnerability Tsx async abort:      Not affected
+===== MEMORY =====
+               total        used        free      shared  buff/cache   available
+Mem:            30Gi       4.8Gi       5.6Gi       1.8Gi        21Gi        25Gi
+Swap:          5.9Gi       754Mi       5.2Gi
+===== GCC =====
+gcc (GCC) 10.3.1
+Copyright (C) 2020 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+===== G++ =====
+g++ (GCC) 10.3.1
+Copyright (C) 2020 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+===== QSUB =====
+/usr/local/torque/bin/qsub
